@@ -32,11 +32,21 @@ export default function AdminPanel() {
   const [newPin, setNewPin] = useState('');
   const [pinChangeMessage, setPinChangeMessage] = useState('');
 
-  // URL dla QR - użyj window.location dla dynamicznego adresu
+  // URL dla QR - można ustawić własny publiczny URL
+  const [customUrl, setCustomUrl] = useState(() => localStorage.getItem('qrPublicUrl') || '');
+  
   const getAppUrl = () => {
+    if (customUrl.trim()) {
+      return customUrl.trim();
+    }
     const host = window.location.hostname;
     const port = window.location.port;
     return `http://${host}${port ? ':' + port : ''}`;
+  };
+  
+  const saveCustomUrl = (url: string) => {
+    setCustomUrl(url);
+    localStorage.setItem('qrPublicUrl', url);
   };
 
   useEffect(() => {
@@ -180,7 +190,7 @@ export default function AdminPanel() {
             </button>
           </form>
           <p className="text-sm text-gray-500 mt-4">
-            Domyślny PIN: 1234 (zmień go po pierwszym logowaniu!)
+            Wprowadź PIN administratora
           </p>
         </div>
       </div>
@@ -225,32 +235,65 @@ export default function AdminPanel() {
 
         {/* Settings Panel */}
         {showSettings && (
-          <div className="bg-white rounded-xl shadow-sm p-6 print:hidden">
-            <h3 className="text-lg font-bold mb-4">Zmień PIN</h3>
-            <form onSubmit={handleChangePin} className="flex flex-col sm:flex-row gap-4">
-              <input
-                type="password"
-                value={currentPin}
-                onChange={(e) => setCurrentPin(e.target.value)}
-                placeholder="Obecny PIN"
-                className="border-gray-300 rounded-md shadow-sm p-2 border"
-              />
-              <input
-                type="password"
-                value={newPin}
-                onChange={(e) => setNewPin(e.target.value)}
-                placeholder="Nowy PIN (min. 4 znaki)"
-                className="border-gray-300 rounded-md shadow-sm p-2 border"
-              />
-              <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
-                Zmień PIN
-              </button>
-            </form>
-            {pinChangeMessage && (
-              <p className={`mt-2 ${pinChangeMessage.includes('pomyślnie') ? 'text-green-600' : 'text-red-600'}`}>
-                {pinChangeMessage}
+          <div className="bg-white rounded-xl shadow-sm p-6 print:hidden space-y-6">
+            <div>
+              <h3 className="text-lg font-bold mb-4">Publiczny URL dla kodu QR</h3>
+              <p className="text-sm text-gray-500 mb-3">
+                Aby pracownicy spoza sieci firmowej mogli skanować kod QR, użyj tunelu (np. Cloudflare Tunnel) i wklej tutaj publiczny URL.
               </p>
-            )}
+              <div className="flex flex-col sm:flex-row gap-4">
+                <input
+                  type="url"
+                  value={customUrl}
+                  onChange={(e) => setCustomUrl(e.target.value)}
+                  placeholder="https://twoja-nazwa.trycloudflare.com"
+                  className="flex-1 border-gray-300 rounded-md shadow-sm p-2 border"
+                />
+                <button 
+                  onClick={() => saveCustomUrl(customUrl)}
+                  className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
+                >
+                  Zapisz URL
+                </button>
+                <button 
+                  onClick={() => saveCustomUrl('')}
+                  className="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600"
+                >
+                  Resetuj
+                </button>
+              </div>
+              <p className="text-xs text-gray-400 mt-2">
+                Uruchom w terminalu: <code className="bg-gray-100 px-1 rounded">cloudflared tunnel --url http://localhost:3000</code>
+              </p>
+            </div>
+            
+            <div className="border-t pt-6">
+              <h3 className="text-lg font-bold mb-4">Zmień PIN</h3>
+              <form onSubmit={handleChangePin} className="flex flex-col sm:flex-row gap-4">
+                <input
+                  type="password"
+                  value={currentPin}
+                  onChange={(e) => setCurrentPin(e.target.value)}
+                  placeholder="Obecny PIN"
+                  className="border-gray-300 rounded-md shadow-sm p-2 border"
+                />
+                <input
+                  type="password"
+                  value={newPin}
+                  onChange={(e) => setNewPin(e.target.value)}
+                  placeholder="Nowy PIN (min. 4 znaki)"
+                  className="border-gray-300 rounded-md shadow-sm p-2 border"
+                />
+                <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                  Zmień PIN
+                </button>
+              </form>
+              {pinChangeMessage && (
+                <p className={`mt-2 ${pinChangeMessage.includes('pomyślnie') ? 'text-green-600' : 'text-red-600'}`}>
+                  {pinChangeMessage}
+                </p>
+              )}
+            </div>
           </div>
         )}
 
